@@ -18,7 +18,7 @@ final class ModelsTests: XCTestCase {
 
         XCTAssertEqual(user.id, "usr_1")
         XCTAssertEqual(user.displayName, "Test User")
-        XCTAssertEqual(user.lastPlatform, "standalonewindows")
+        XCTAssertEqual(user.lastPlatform ?? "", "standalonewindows")
         XCTAssertTrue(user.isOnline)
     }
 
@@ -38,7 +38,7 @@ final class ModelsTests: XCTestCase {
 
         XCTAssertEqual(world.id, "wrld_1")
         XCTAssertEqual(world.capacity, 32)
-        XCTAssertEqual(world.updatedAt, "2026-01-01T00:00:00.000Z")
+        XCTAssertEqual(world.updatedAt ?? "", "2026-01-01T00:00:00.000Z")
     }
 
     func testDecodePresenceArrays() throws {
@@ -54,9 +54,9 @@ final class ModelsTests: XCTestCase {
 
         let user = try JSONDecoder.vrcx.decode(VRChatUser.self, from: Data(json.utf8))
 
-        XCTAssertEqual(user.onlineFriends, ["usr_1", "usr_2"])
-        XCTAssertEqual(user.activeFriends, ["usr_3"])
-        XCTAssertEqual(user.offlineFriends, ["usr_4"])
+        XCTAssertEqual(user.onlineFriends ?? [], ["usr_1", "usr_2"])
+        XCTAssertEqual(user.activeFriends ?? [], ["usr_3"])
+        XCTAssertEqual(user.offlineFriends ?? [], ["usr_4"])
     }
 
     func testDecodeInstance() throws {
@@ -97,6 +97,6 @@ final class ModelsTests: XCTestCase {
 
         XCTAssertEqual(notification.type, "friendRequest")
         XCTAssertEqual(notification.senderUserId, "usr_2")
-        XCTAssertEqual(notification.createdAt, "2026-01-01T00:00:00.000Z")
+        XCTAssertEqual(notification.createdAt ?? "", "2026-01-01T00:00:00.000Z")
     }
 }
