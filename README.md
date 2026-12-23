@@ -229,7 +229,7 @@ IPA 文件保存在本地 `dist/VRCXApp-unsigned.ipa`。
 
 **还没有做真机安装和功能验证**。Sideloadly 签名需要你的 Apple ID 和一台连接的 iPhone；免费账号签名 7 天有效。
 
-GitHub Actions 的 Ubuntu 诊断 job 正常，但 macOS runner 多次排队 15–18 分钟后被 GitHub 取消（runner 为空、0 steps），所以目前实际出包走的是 Codemagic。`ios.yml` / `core-tests.yml` 仍然保留，并设置为每 30 分钟自动重试。
+GitHub Actions 的 Ubuntu 诊断 job 正常，但 macOS runner 多次排队 15–18 分钟后被 GitHub 取消（runner 为空、0 steps），所以目前实际出包走的是 Codemagic。`ios.yml` / `core-tests.yml` 仍然保留，但已取消定时重试，只保留手动触发和 push 触发。
 
 静态校验仍然有效：
 
