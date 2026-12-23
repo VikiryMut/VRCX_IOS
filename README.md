@@ -209,14 +209,30 @@ GitHub Actions 的 Linux runner 可以正常跑，但如果 macOS runner 一直 
 
 ## 下一步
 
-1. 先把仓库跑通：GitHub Actions 出 IPA，Sideloadly 装到 iPhone。
+1. 用 Sideloadly 把 `VRCXApp-unsigned.ipa` 签名并装到 iPhone（免费 Apple ID 即可，7 天有效）。
 2. 登录成功后，确认好友列表、通知、世界搜索能刷新。
 3. 再逐步加：好友分组、GRDB 数据库、后台刷新。
 
-当前代码是 M0 骨架，**没有在真实 Xcode 里编译过**（本机是 Windows），所以还没做类型检查和真机运行。已经做过的静态校验：
+## 当前构建状态
+
+2026-12-23，**Codemagic 的 macOS M2 机器已成功编译并产出未签名 IPA**：
+
+- 构建耗时约 1 分 15 秒
+- 产物：`VRCXApp.ipa`，约 462 KB
+- 架构：arm64
+- 最低系统：iOS 16.0
+- 设备族：iPhone-only
+- Bundle ID：`com.example.vrcxios`
+- 已包含 `PrivacyInfo.xcprivacy` 和 App 图标
+
+IPA 文件保存在本地 `dist/VRCXApp-unsigned.ipa`。
+
+**还没有做真机安装和功能验证**。Sideloadly 签名需要你的 Apple ID 和一台连接的 iPhone；免费账号签名 7 天有效。
+
+GitHub Actions 的 Ubuntu 诊断 job 正常，但 macOS runner 多次排队 15–18 分钟后被 GitHub 取消（runner 为空、0 steps），所以目前实际出包走的是 Codemagic。`ios.yml` / `core-tests.yml` 仍然保留，并设置为每 30 分钟自动重试。
+
+静态校验仍然有效：
 
 - 21 个 Swift 文件用 tree-sitter 解析，0 个语法错误。
 - `project.yml`、`ios.yml`、`Info.plist`、`PrivacyInfo.xcprivacy`、Asset Catalog 的 JSON 都能被对应解析器读取。
 - App 图标已生成 1024×1024 的 iPhone 图标。
-
-第一次 CI 构建仍可能有 Swift 类型/并发错误，把 Actions 日志发我，我按错误逐条修。
