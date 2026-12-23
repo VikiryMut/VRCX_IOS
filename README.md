@@ -173,7 +173,20 @@ open VRCXApp.xcodeproj
 - **iOS Build**：生成 `VRCXApp.ipa`。
 - **Core Tests**：在 macOS runner 上执行 `swift test --package-path VRCXCore`，至少能先验证 API/模型层能通过类型检查与单元测试。
 
-如果 GitHub Actions 的 `macos-15` 镜像没有你需要的 Xcode 版本，把 `runs-on` 改成 `macos-26`（或你仓库可用的最新 macOS runner），并在 workflow 里加 `sudo xcode-select -s /Applications/Xcode_26.app`。
+如果 GitHub Actions 的 macOS runner 排队很久，可以换 `macos-26` / `macos-15-intel` 等标签；当前 workflow 默认用 `macos-26`。
+
+## 备选：Codemagic 构建（GitHub macOS runner 排队时）
+
+GitHub Actions 的 Linux runner 可以正常跑，但如果 macOS runner 一直 `queued`，可以用 Codemagic 的免费 macOS 机器构建：
+
+1. 打开 <https://codemagic.io>，用 GitHub 账号登录
+2. **Add application** → 选择 `VikiryMut/VRCX_IOS`
+3. 构建配置选 **codemagic.yaml**，workflow 选 `ios-unsigned`
+4. 点 **Start new build**
+5. 构建完成后在 Artifacts 下载 `VRCXApp.ipa`
+6. 用 Sideloadly 签名安装
+
+`codemagic.yaml` 里的流程和 GitHub Actions 一样：`xcodegen generate` → `xcodebuild`（关闭签名）→ 打包 `Payload/VRCXApp.app` → `VRCXApp.ipa`。Codemagic 免费额度有限，但足够跑一次 M0 构建。
 
 ## 常见构建问题
 
