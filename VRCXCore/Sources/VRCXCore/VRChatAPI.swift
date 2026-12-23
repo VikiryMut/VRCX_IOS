@@ -264,7 +264,7 @@ public actor VRChatAPI {
         var request = URLRequest(url: url)
         request.httpMethod = method
         request.setValue(
-            "VRCX-iOS/0.1.0 (https://github.com/; contact@example.com)",
+            "VRCX-iOS/0.1.0 (https://github.com/VikiryMut/VRCX_IOS)",
             forHTTPHeaderField: "User-Agent"
         )
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
