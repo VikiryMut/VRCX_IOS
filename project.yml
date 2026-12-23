@@ -1,0 +1,46 @@
+name: VRCXApp
+
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+packages:
+  VRCXCore:
+    path: VRCXCore
+
+targets:
+  VRCXApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: VRCXApp
+        excludes:
+          - Info.plist
+          - PrivacyInfo.xcprivacy
+      - path: VRCXApp/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    dependencies:
+      - package: VRCXCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.vrcxios
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: VRCXApp/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+
+schemes:
+  VRCXApp:
+    build:
+      targets:
+        VRCXApp: all
+    run:
+      config: Debug
+    archive:
+      config: Release
