@@ -13,6 +13,8 @@ workflows:
           fi
       - name: Generate Xcode project
         script: xcodegen generate
+      - name: Clean build directory
+        script: rm -rf build
       - name: Build unsigned app
         script: |
           xcodebuild \
@@ -27,6 +29,7 @@ workflows:
             build
       - name: Package IPA
         script: |
+          rm -rf Payload
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/VRCXApp.app Payload/
           zip -qr VRCXApp.ipa Payload
