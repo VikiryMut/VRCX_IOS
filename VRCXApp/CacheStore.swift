@@ -8,6 +8,7 @@ enum CacheStore {
     private static let worldsKey = "cache.worlds"
     private static let notificationsKey = "cache.notifications"
     private static let favoriteWorldsKey = "cache.favoriteWorlds"
+    private static let friendWorldNamesKey = "cache.friendWorldNames"
     private static let memosKey = "cache.memos"
 
     static func loadCurrentUser() -> VRChatUser? {
@@ -50,6 +51,14 @@ enum CacheStore {
         save(worlds, key: favoriteWorldsKey)
     }
 
+    static func loadFriendWorldNames() -> [String: String]? {
+        load([String: String].self, key: friendWorldNamesKey)
+    }
+
+    static func saveFriendWorldNames(_ names: [String: String]) {
+        save(names, key: friendWorldNamesKey)
+    }
+
     static func loadMemos() -> [String: String]? {
         load([String: String].self, key: memosKey)
     }
@@ -65,6 +74,7 @@ enum CacheStore {
         defaults.removeObject(forKey: worldsKey)
         defaults.removeObject(forKey: notificationsKey)
         defaults.removeObject(forKey: favoriteWorldsKey)
+        defaults.removeObject(forKey: friendWorldNamesKey)
         defaults.removeObject(forKey: memosKey)
     }
 

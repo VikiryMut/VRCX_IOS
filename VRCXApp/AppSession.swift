@@ -16,6 +16,7 @@ final class AppSession: ObservableObject {
     @Published var friends: [VRChatUser] = []
     @Published var worlds: [World] = []
     @Published var favoriteWorlds: [World] = []
+    @Published var friendWorldNames: [String: String] = [:]
     @Published var memos: [String: String] = [:]
     @Published var notifications: [VRCNotification] = []
     @Published var feed: [FeedItem] = []
@@ -34,6 +35,7 @@ final class AppSession: ObservableObject {
     private var onlineFriendIDs: Set<String> = []
     private var activeFriendIDs: Set<String> = []
     private var offlineFriendIDs: Set<String> = []
+    private var pendingWorldIDs: Set<String> = []
 
     init() {
         CookieStore.restore()
@@ -56,8 +58,11 @@ final class AppSession: ObservableObject {
         if let cachedWorlds = CacheStore.loadWorlds() {
             worlds = cachedWorlds
         }
-        if let cachedFavorites = CacheStore.loadFavoriteWorlds() {
-            favoriteWorlds = cachedFavorites
+        if let cachedFavoriteWorlds = CacheStore.loadFavoriteWorlds() {
+            favoriteWorlds = cachedFavoriteWorlds
+        }
+        if let cachedWorldNames = CacheStore.loadFriendWorldNames() {
+            friendWorldNames = cachedWorldNames
         }
         if let cachedMemos = CacheStore.loadMemos() {
             memos = cachedMemos
@@ -181,6 +186,7 @@ final class AppSession: ObservableObject {
             applyFriendStates()
             rebuildFeed()
             CacheStore.saveFriends(friends)
+            await refreshFriendWorldNames()
         } catch let error as VRChatAPIError {
             if case .unauthorized = error {
                 CookieStore.clear()
@@ -388,6 +394,7 @@ final class AppSession: ObservableObject {
         friends = []
         worlds = []
         favoriteWorlds = []
+        friendWorldNames = [:]
         memos = [:]
         notifications = []
         feed = []
@@ -396,6 +403,7 @@ final class AppSession: ObservableObject {
         onlineFriendIDs = []
         activeFriendIDs = []
         offlineFriendIDs = []
+        pendingWorldIDs = []
         CacheStore.clear()
     }
 
@@ -475,6 +483,7 @@ final class AppSession: ObservableObject {
             ),
             at: 0
         )
+        Task { await refreshFriendWorldNames() }
     }
 
     private func upsert(_ user: VRChatUser) {
@@ -503,6 +512,77 @@ final class AppSession: ObservableObject {
             }
             return updated
         }
+    }
+
+    private func worldID(from location: String?) -> String? {
+        guard let location, !location.isEmpty else { return nil }
+        let parts = location.split(separator: ":", maxSplits: 1).map(String.init)
+        guard let worldID = parts.first, worldID.hasPrefix("wrld_") else { return nil }
+        if parts.count > 1, parts[1] == "offline" { return nil }
+        return worldID
+    }
+
+    func friendWorldName(for friend: VRChatUser) -> String? {
+        guard let parsedWorldID = worldID(from: friend.location) else { return nil }
+        if let name = friendWorldNames[parsedWorldID], !name.isEmpty {
+            return name
+        }
+        return worlds.first(where: { $0.id == parsedWorldID })?.name
+            ?? favoriteWorlds.first(where: { $0.id == parsedWorldID })?.name
+    }
+
+    /// VRChat 的 `active` 表示网页/移动端在线，`online` 表示已在游戏客户端中。
+    func friendPresenceText(for friend: VRChatUser) -> String {
+        switch friend.state?.lowercased() {
+        case "active":
+            switch friend.platform?.lowercased() {
+            case "ios", "android":
+                return "手机在线"
+            default:
+                return "网页在线"
+            }
+        case "online":
+            if let name = friendWorldName(for: friend) {
+                return "游戏中 · \(name)"
+            }
+            return "游戏中"
+        case "offline":
+            return "离线"
+        default:
+            if friend.isOnline {
+                if let name = friendWorldName(for: friend) {
+                    return "游戏中 · \(name)"
+                }
+                return "在线"
+            }
+            return "离线"
+        }
+    }
+
+    /// 只为“游戏中”且位置带 worldId 的好友解析世界名，结果会缓存。
+    private func refreshFriendWorldNames() async {
+        let ids = Set(friends.compactMap { worldID(from: $0.location) })
+        let known = Set(friendWorldNames.keys)
+        let missing = ids.subtracting(known).subtracting(pendingWorldIDs)
+        guard !missing.isEmpty else { return }
+
+        pendingWorldIDs.formUnion(missing)
+        let api = self.api
+        await withTaskGroup(of: (String, String?).self) { group in
+            for id in missing {
+                group.addTask {
+                    let world = try? await api.world(id: id)
+                    return (id, world?.name)
+                }
+            }
+            for await (id, name) in group {
+                pendingWorldIDs.remove(id)
+                if let name, !name.isEmpty {
+                    friendWorldNames[id] = name
+                }
+            }
+        }
+        CacheStore.saveFriendWorldNames(friendWorldNames)
     }
 
     private func rebuildFeed() {

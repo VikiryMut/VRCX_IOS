@@ -74,6 +74,7 @@ struct FriendsView: View {
 }
 
 struct FriendRow: View {
+    @EnvironmentObject private var session: AppSession
     let friend: VRChatUser
 
     var body: some View {
@@ -91,10 +92,17 @@ struct FriendRow: View {
                     }
                 }
 
-                Text(friend.subtitle)
+                Text(session.friendPresenceText(for: friend))
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(friend.isOnline ? .green : .secondary)
                     .lineLimit(1)
+
+                if let description = friend.statusDescription, !description.isEmpty {
+                    Text(description)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
             }
         }
         .padding(.vertical, 2)
@@ -145,11 +153,18 @@ struct FriendDetailView: View {
                         Text(friend.displayName)
                             .font(.title2.bold())
 
-                        Text(friend.subtitle)
-                            .foregroundStyle(.secondary)
+                        Text(session.friendPresenceText(for: friend))
+                            .foregroundStyle(friend.isOnline ? .green : .secondary)
 
-                        if let location = friend.location, location != "offline" {
-                            Text(location)
+                        if let description = friend.statusDescription, !description.isEmpty {
+                            Text(description)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(2)
+                        }
+
+                        if let worldName = session.friendWorldName(for: friend) {
+                            Text("世界：\(worldName)")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
