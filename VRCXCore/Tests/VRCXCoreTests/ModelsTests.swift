@@ -59,6 +59,32 @@ final class ModelsTests: XCTestCase {
         XCTAssertEqual(user.offlineFriends ?? [], ["usr_4"])
     }
 
+    func testOnlineStateWithoutLocation() throws {
+        for state in ["online", "active"] {
+            let json = """
+            {
+              "id": "usr_\(state)",
+              "displayName": "\(state)",
+              "state": "\(state)",
+              "location": "offline"
+            }
+            """
+            let user = try JSONDecoder.vrcx.decode(VRChatUser.self, from: Data(json.utf8))
+            XCTAssertTrue(user.isOnline, "\(state) should count as online")
+        }
+
+        let offlineJSON = """
+        {
+          "id": "usr_offline",
+          "displayName": "Offline",
+          "state": "offline",
+          "location": "offline"
+        }
+        """
+        let offline = try JSONDecoder.vrcx.decode(VRChatUser.self, from: Data(offlineJSON.utf8))
+        XCTAssertFalse(offline.isOnline)
+    }
+
     func testDecodeInstance() throws {
         let json = """
         {

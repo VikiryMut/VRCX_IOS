@@ -170,6 +170,13 @@ final class AppSession: ObservableObject {
         defer { isLoading = false }
 
         do {
+            // `/auth/user` 里的 onlineFriends/activeFriends 是好友状态的初始来源；
+            // 下拉刷新时也重新取一次，避免登录响应里的状态数组过期。
+            if let user = try? await api.currentUser() {
+                currentUser = user
+                CacheStore.saveCurrentUser(user)
+                applyPresence(user)
+            }
             friends = try await api.allFriends()
             applyFriendStates()
             rebuildFeed()
@@ -487,10 +494,10 @@ final class AppSession: ObservableObject {
     private func applyFriendStates() {
         friends = friends.map { friend in
             var updated = friend
-            if onlineFriendIDs.contains(friend.id) {
-                updated.state = "online"
-            } else if activeFriendIDs.contains(friend.id) {
+            if activeFriendIDs.contains(friend.id) {
                 updated.state = "active"
+            } else if onlineFriendIDs.contains(friend.id) {
+                updated.state = "online"
             } else if offlineFriendIDs.contains(friend.id) {
                 updated.state = "offline"
             }

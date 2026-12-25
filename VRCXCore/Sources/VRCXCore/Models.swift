@@ -26,7 +26,7 @@ public struct VRChatUser: Codable, Identifiable, Hashable, Sendable {
 
 public extension VRChatUser {
     var isOnline: Bool {
-        if state == "active" { return true }
+        if state == "active" || state == "online" { return true }
         if let state, state == "offline" { return false }
         guard let location else { return false }
         return location != "offline"

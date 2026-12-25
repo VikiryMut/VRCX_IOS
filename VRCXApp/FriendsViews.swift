@@ -55,6 +55,12 @@ struct FriendsView: View {
             .overlay {
                 if session.friends.isEmpty && session.isLoading {
                     ProgressView()
+                } else if session.friends.isEmpty, let error = session.errorMessage {
+                    EmptyStateView(
+                        title: "加载好友失败",
+                        systemImage: "exclamationmark.triangle",
+                        message: error
+                    )
                 } else if session.friends.isEmpty {
                     EmptyStateView(
                         title: "还没有好友",
